@@ -52,6 +52,12 @@ export default function AppTabs() {
             label="Schedule"
           />
         </TabTrigger>
+        <TabTrigger name="settings" href="/settings" asChild>
+          <TabButton
+            icon={require("@/assets/images/tabIcons/home.png")}
+            label="Settings"
+          />
+        </TabTrigger>
       </TabList>
     </Tabs>
   );

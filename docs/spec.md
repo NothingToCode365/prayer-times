@@ -134,11 +134,14 @@ export function formatTime(date: Date, tz: string): string {
 2. **Schedule panel (schedule):** Shows all five daily prayers (Fajr, Dhuhr, Asr, Maghrib, Isha) with times, computed for today, correct for Elk Grove, CA.
 3. **Settings panel (settings):** Lets the user set the calculation method (from `adhan`'s supported methods) and the location (latitude/longitude), based on their preference. Defaults: Elk Grove coordinates + North America (ISNA) method. Persists to `localStorage`; changes reflect on all other panels immediately.
 4. **Date/time header:** Shows current date and time in **both Gregorian and Hijri** calendars, updating live.
-5. **Swipeable navigation:** User can swipe between the three panels. Works on web (mouse drag or swipe gesture) and touch.
+5. **Carousel navigation:** The three panels are arranged in a horizontal carousel with **indicator dots at the bottom** to navigate (and show position). No tab bar. Works on web (click dots / drag) and touch.
 6. **Dark, high-contrast theme:** Default theme is dark with high contrast (white/near-white text on near-black background). Readable from across the room at arm's length on a wall-mounted screen.
-7. **Kiosk-ready:** `pnpm exec expo export --platform web` produces a static build that serves as a kiosk page (no server, no auth, no backend).
-8. **Timezone correctness:** All displayed prayer times formatted with `America/Los_Angeles`, verified correct under DST transitions.
-9. **Offline:** Once loaded, the app renders correct times with no network access (no API calls at runtime).
+7. **4:3 aspect ratio:** Target the kiosk display at 4:3 (e.g. 1024×768). Layout must look correct in a 4:3 viewport.
+8. **Kiosk-ready:** `pnpm exec expo export --platform web` produces a static build that serves as a kiosk page (no server, no auth, no backend).
+9. **Timezone correctness:** All displayed prayer times formatted with the configured IANA timezone, verified correct under DST transitions.
+10. **Offline:** Once loaded, the app renders correct times with no network access (no API calls at runtime).
+11. **Timezone picker:** Settings offers a predefined list of IANA timezone identifiers (from `Intl.supportedValuesOf('timeZone')`, the same tz database as Wikipedia's list), so the user never types a raw tz string.
+12. **GPS location:** Settings offers a "Use Current Location" button that reads geolocation (browser `navigator.geolocation`) and populates latitude/longitude (+ best-effort timezone).
 
 ## Open Questions
 
