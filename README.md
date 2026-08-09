@@ -1,56 +1,60 @@
-# Welcome to your Expo app 👋
+# Prayer Times Wall Display
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An always-on, wall-mounted prayer times display for the household. Built with Expo (SDK 57) targeting a kiosk web app on a Raspberry Pi with a 4:3 screen.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Countdown panel** — huge countdown to the next prayer (ticking every second), next prayer name, next prayer time, Gregorian + Hijri date/time header
+- **Schedule panel** — today's five daily prayers (Fajr, Dhuhr, Asr, Maghrib, Isha), next prayer highlighted
+- **Settings panel** — calculation method (13 adhan methods), madhab (Shafi/Hanafi), location (lat/lon), timezone (full IANA picker), "Use Current Location (GPS)"
+- **Carousel navigation** — horizontal pager with indicator dots (no tab bar)
+- **Dark, high-contrast theme** — readable from across the room, night-friendly
+- **Fully offline** — all prayer-time calculation is client-side via `adhan`, no backend, no API calls
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Development
 
 ```bash
-npm run reset-project
+pnpm install
+pnpm web          # dev server (web)
+pnpm test         # vitest unit tests (26)
+pnpm lint         # expo lint
+pnpm typecheck    # tsc --noEmit
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Build (kiosk)
 
-### Other setup steps
+```bash
+pnpm exec expo export --platform web   # outputs to dist/
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Serve `dist/` with any static server, e.g.:
 
-## Learn more
+```bash
+cd dist && python3 -m http.server 8080
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Deploy on Raspberry Pi (kiosk mode)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+# 1. Copy dist/ to the Pi
+scp -r dist/ pi@<pi-ip>:/home/pi/prayer-times/
 
-## Join the community
+# 2. Run Chromium in kiosk mode (or any kiosk browser)
+chromium --kiosk --noerrdialogs --disable-translate \
+  --no-first-run --disable-infobars \
+  http://localhost:8080/
 
-Join our community of developers creating universal apps.
+# 3. (Recommended) systemd service for auto-start + crash recovery
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Tech
+
+- Expo SDK 57 · expo-router · react-native-web
+- `adhan` v4.4.4 (client-side prayer time calculation)
+- `Intl` islamic calendar (Hijri date) · `Intl.supportedValuesOf` (IANA timezones)
+- Vitest (unit tests, ≥80% coverage on `src/lib/`)
+
+## Docs
+
+- `docs/spec.md` — requirements & success criteria
+- `tasks/plan.md` / `tasks/todo.md` — implementation plan & task list
