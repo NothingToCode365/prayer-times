@@ -46,10 +46,10 @@ export default function AppTabs() {
             label="Prayer"
           />
         </TabTrigger>
-        <TabTrigger name="explore" href="/explore" asChild>
+        <TabTrigger name="schedule" href="/schedule" asChild>
           <TabButton
             icon={require("@/assets/images/tabIcons/explore.png")}
-            label="Settings"
+            label="Schedule"
           />
         </TabTrigger>
       </TabList>
