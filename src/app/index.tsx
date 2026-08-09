@@ -1,17 +1,32 @@
-import { Text, View, StyleSheet } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Countdown } from "../components/Countdown";
+import { DateHeader } from "../components/DateHeader";
+import { useCountdown } from "../hooks/use-countdown";
+import { useSettings } from "../lib/settings";
+import { colors, spacing } from "../theme";
 
 export default function Index() {
+  const { settings } = useSettings();
+  const countdown = useCountdown();
+
   return (
-    <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
-    </View>
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.container}>
+        <DateHeader timezone={settings.timezone} />
+        <Countdown countdown={countdown} />
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
   container: {
     flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
   },
 });
