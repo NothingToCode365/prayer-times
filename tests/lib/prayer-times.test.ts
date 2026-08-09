@@ -65,4 +65,34 @@ describe("prayer-times lib", () => {
     const isna = getTimes(DEFAULT_SETTINGS, new Date(2026, 7, 9));
     expect(times.fajr.getTime()).toBeLessThan(isna.fajr.getTime());
   });
+
+  describe("DST transitions", () => {
+    it("handles spring-forward (Mar 8 2026: PST → PDT, Fajr jumps +1h)", () => {
+      const before = getTimes(DEFAULT_SETTINGS, new Date(2026, 2, 7));
+      const after = getTimes(DEFAULT_SETTINGS, new Date(2026, 2, 8));
+      // Wall-clock Fajr should jump by ~1 hour across spring-forward
+      expect(fmt(after.fajr)).toBe("6:15 AM");
+      expect(fmt(before.fajr)).toBe("5:16 AM");
+    });
+
+    it("handles fall-back (Nov 1 2026: PDT → PST, Fajr drops ~1h)", () => {
+      const before = getTimes(DEFAULT_SETTINGS, new Date(2026, 9, 31));
+      const after = getTimes(DEFAULT_SETTINGS, new Date(2026, 10, 1));
+      expect(fmt(before.fajr)).toBe("6:17 AM");
+      expect(fmt(after.fajr)).toBe("5:18 AM");
+    });
+  });
+
+  describe("midnight rollover", () => {
+    it("after Isha, next prayer is tomorrow's Fajr (not 'none')", () => {
+      // 11:30 PM PDT Aug 9 — after Isha (9:28 PM)
+      const now = new Date("2026-08-10T06:30:00Z");
+      const times = getTimes(DEFAULT_SETTINGS, now);
+      expect(getNextPrayer(times, now)).toBe("fajr");
+      const next = getNextPrayerTime(DEFAULT_SETTINGS, times, now);
+      expect(next.getDate()).toBe(10);
+      // The countdown should be a positive number of hours (not 0/negative)
+      expect(next.getTime() - now.getTime()).toBeGreaterThan(0);
+    });
+  });
 });
