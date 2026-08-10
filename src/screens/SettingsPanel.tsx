@@ -43,7 +43,12 @@ export function SettingsPanel() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.container}
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
+      >
         <DateHeader timezone={settings.timezone} />
         <Text style={styles.title}>Settings</Text>
 
@@ -150,6 +155,9 @@ const styles = StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  scroll: {
+    flex: 1,
   },
   container: {
     paddingHorizontal: spacing.lg,

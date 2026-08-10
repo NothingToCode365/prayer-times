@@ -39,10 +39,14 @@ export function Carousel({ pages, initialIndex = 0 }: CarouselProps) {
     }
   };
 
-  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    // Track the active page continuously so dots update while swiping,
+    // not just after momentum ends (onMomentumScrollEnd is unreliable on web).
     if (width <= 0) return;
-    const index = Math.round(e.nativeEvent.contentOffset.x / width);
-    setActiveIndex(Math.max(0, Math.min(pages.length - 1, index)));
+    const x = e.nativeEvent.contentOffset.x;
+    const index = Math.round(x / width);
+    const clamped = Math.max(0, Math.min(pages.length - 1, index));
+    setActiveIndex((prev) => (prev === clamped ? prev : clamped));
   };
 
   const goTo = (index: number) => {
@@ -58,13 +62,15 @@ export function Carousel({ pages, initialIndex = 0 }: CarouselProps) {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScrollEnd}
+        onScroll={onScroll}
+        onMomentumScrollEnd={onScroll}
+        scrollEventThrottle={16}
         style={styles.pager}
         contentContainerStyle={styles.pagerContent}
       >
         {width > 0 &&
           pages.map((page) => (
-            <View key={page.key} style={[styles.page, { width }]}>
+            <View key={page.key} style={[styles.page, { width, height: "100%" }]}>
               {page.render()}
             </View>
           ))}
