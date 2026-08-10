@@ -105,8 +105,8 @@ export function getDailySchedule(
   date: Date = new Date(),
 ): { prayer: DailyPrayer; time: Date }[] {
   const times = getTimes(settings, date);
-  return DAILY_PRAYERS.map((prayer) => ({
-    prayer,
-    time: times.timeForPrayer(prayer)!,
-  })).filter((entry) => entry.time != null);
+  return DAILY_PRAYERS.flatMap((prayer) => {
+    const time = times.timeForPrayer(prayer);
+    return time ? [{ prayer, time }] : [];
+  });
 }

@@ -6,14 +6,6 @@ export type GpsStatus =
   | { state: "success"; latitude: number; longitude: number }
   | { state: "error"; message: string };
 
-/** Best-effort reverse timezone from coordinates via the native Intl API. */
-export function timezoneFromCoords(_lat: number, _lon: number): string | null {
-  // The Intl API has no direct reverse-geocode; we return null and let the
-  // caller fall back to keeping the current timezone. (A future version could
-  // call a reverse-geocoding API, but this app is offline-first.)
-  return null;
-}
-
 /**
  * Reads the browser's geolocation once. Resolves to { latitude, longitude }
  * or an error state. Requires the page to be served over HTTPS (or localhost).

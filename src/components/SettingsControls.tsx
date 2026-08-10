@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { colors, spacing, type, weights } from "../theme";
 
 interface SettingRowProps {
@@ -50,15 +50,16 @@ export function SelectButton({
   onPress: () => void;
 }) {
   return (
-    <Text
-      role="button"
+    <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.selectButton, selected && styles.selectButtonSelected]}
     >
-      {label}
-    </Text>
+      <Text style={[styles.selectButtonText, selected && styles.selectButtonTextSelected]}>
+        {label}
+      </Text>
+    </Pressable>
   );
 }
 
@@ -84,9 +85,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   selectButton: {
-    color: colors.textMuted,
-    fontSize: type.small,
-    fontWeight: weights.medium,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: 8,
@@ -94,8 +92,15 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   selectButtonSelected: {
-    color: colors.accent,
     borderColor: colors.accent,
     backgroundColor: colors.accent + "22",
+  },
+  selectButtonText: {
+    color: colors.textMuted,
+    fontSize: type.small,
+    fontWeight: weights.medium,
+  },
+  selectButtonTextSelected: {
+    color: colors.accent,
   },
 });

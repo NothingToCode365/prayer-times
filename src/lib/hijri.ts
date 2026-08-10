@@ -23,16 +23,9 @@ const hijriFormatter = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
   year: "numeric",
 });
 
-// Reuse the formatter's resolved parts for structured output.
-const partsFormatter = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
 /** Return the current Hijri date (day, month name, year, label). */
 export function getHijriDate(date: Date = new Date()): HijriDate {
-  const parts = partsFormatter.formatToParts(date);
+  const parts = hijriFormatter.formatToParts(date);
   const day = Number(parts.find((p) => p.type === "day")?.value ?? 0);
   const month = parts.find((p) => p.type === "month")?.value ?? "";
   const year = Number(parts.find((p) => p.type === "year")?.value ?? 0);
