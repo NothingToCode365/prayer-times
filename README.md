@@ -35,17 +35,19 @@ cd dist && python3 -m http.server 8080
 
 ## Deploy on Raspberry Pi (kiosk mode)
 
+The `deploy/` directory has a complete zero-touch setup:
+
 ```bash
-# 1. Copy dist/ to the Pi
-scp -r dist/ pi@<pi-ip>:/home/pi/prayer-times/
+# 1. Build the static web app (on the dev machine)
+pnpm exec expo export --platform web   # → dist/
 
-# 2. Run Chromium in kiosk mode (or any kiosk browser)
-chromium --kiosk --noerrdialogs --disable-translate \
-  --no-first-run --disable-infobars \
-  http://localhost:8080/
-
-# 3. (Recommended) systemd service for auto-start + crash recovery
+# 2. Copy the repo to the Pi, then on the Pi:
+./deploy/install.sh
 ```
+
+This installs the app to `/opt/prayer-times/` and a systemd service that
+serves it and launches Chromium in kiosk mode on the attached display,
+with auto-start on boot + crash recovery. Full details: `deploy/README.md`.
 
 ## Tech
 

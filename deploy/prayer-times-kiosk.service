@@ -1,0 +1,26 @@
+# Prayer-times wall-display kiosk.
+# Serves the static build and launches Chromium in kiosk mode on the
+# attached display. Restart=always gives zero-touch crash recovery.
+#
+# Install: see deploy/install.sh (copies this file to /etc/systemd/system/).
+[Unit]
+Description=Prayer-times wall display kiosk
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Serve dist/ + launch kiosk. User 'pi' owns the X session on Raspberry Pi OS.
+User=pi
+Environment=DISPLAY=:0
+ExecStartPre=/usr/bin/test -d /opt/prayer-times
+ExecStart=/opt/prayer-times/serve.sh
+# If Chromium or the server crashes, restart after a short delay. Zero-touch.
+Restart=always
+RestartSec=3
+# Sanity bounds so a broken loop can't spin forever.
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Install]
+WantedBy=multi-user.target
