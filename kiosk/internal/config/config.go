@@ -12,7 +12,8 @@ import (
 // Method identifies a supported adhan calculation method.
 type Method string
 
-// Supported calculation methods (adhango keys).
+// Supported calculation methods. Tehran and Turkey are implemented as custom
+// parameter sets (adhango v0.1.0 lacks them natively; angles per adhan docs).
 const (
 	MethodNorthAmerica   Method = "north_america"
 	MethodMoonsighting   Method = "moonsighting"
