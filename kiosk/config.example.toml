@@ -1,0 +1,19 @@
+# Prayer-times kiosk configuration.
+# Copy to /etc/prayer-times/config.toml (or ~/.config/prayer-times/config.toml).
+# All fields optional — omitted values use defaults (Elk Grove, CA / ISNA / Shafi).
+
+latitude = 38.4088   # Elk Grove, CA
+longitude = -121.3716
+timezone = "America/Los_Angeles"
+
+# Calculation method: north_america | moonsighting | muslim_world_league |
+#   egyptian | karachi | umm_al_qura | dubai | qatar | kuwait | singapore |
+#   tehran | turkey | other
+method = "north_america"
+
+# Asr madhab: shafi | hanafi
+madhab = "shafi"
+
+# Panel rotation timing (seconds).
+countdown_seconds = 30
+schedule_seconds = 15
