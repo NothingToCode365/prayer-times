@@ -8,6 +8,9 @@ node_modules/
 web-build/
 expo-env.d.ts
 
+# Go build artifacts
+kiosk/bin/
+
 # Native
 .kotlin/
 *.orig.*
