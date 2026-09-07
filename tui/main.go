@@ -52,32 +52,25 @@ func CurrentPrayerIndex(prayerTimes *calc.PrayerTimes) int {
 
 	// If Fajr hasn't passed yet or it is Fajr...
 	if !now.After(prayerTimes.Fajr) || now.Equal(prayerTimes.Fajr) {
-		fmt.Println("Fajr")
 		return 0
 	}
 	if !now.After(prayerTimes.Sunrise) || now.Equal(prayerTimes.Sunrise) {
-		fmt.Println("Sunrise")
 		return 1
 	}
 	if !now.After(prayerTimes.Dhuhr) || now.Equal(prayerTimes.Dhuhr) {
-		fmt.Println("Dhuhr")
 		return 2
 	}
 	if !now.After(prayerTimes.Asr) || now.Equal(prayerTimes.Asr) {
-		fmt.Println("Asr")
 		return 3
 	}
 	if !now.After(prayerTimes.Maghrib) || now.Equal(prayerTimes.Maghrib) {
-		fmt.Println("Maghrib")
 		return 4
 	}
 	if !now.After(prayerTimes.Isha) || now.Equal(prayerTimes.Isha) {
-		fmt.Println("Isha")
 		return 5
 	}
 	// If it's not midnight yet
 	if now.Hour() != 0 || now.Minute() != 0 {
-		fmt.Println("Midnight")
 		return 5
 	}
 	return 0
@@ -117,7 +110,9 @@ var baseStyle = lipgloss.NewStyle().
 	BorderForeground(lipgloss.Color("140"))
 
 func (m model) View() tea.View {
-	return tea.NewView(baseStyle.Render(m.table.View()) + "\n  " + m.table.HelpView() + "\n")
+	t := tea.NewView(baseStyle.Render(m.table.View()))
+	t.AltScreen = true
+	return t
 }
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
