@@ -1,0 +1,14 @@
+[Unit]
+Description=Prayer times kiosk
+After=local-fs.target
+Conflicts=getty@tty1.service
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi
+ExecStartPre=+/bin/sh -c 'echo 0 > /sys/class/vtconsole/vtcon1/bind || true'
+ExecStart=/home/pi/main
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

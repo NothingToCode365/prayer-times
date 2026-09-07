@@ -94,7 +94,7 @@ func GetTableData(prayerTimes *calc.PrayerTimes) table.Model {
 	tableData := table.New(
 		table.WithColumns(columns),
 		table.WithRows(rows),
-		table.WithHeight(7),
+		table.WithHeight(10),
 		table.WithWidth(50),
 	)
 
@@ -110,7 +110,7 @@ var baseStyle = lipgloss.NewStyle().
 	BorderForeground(lipgloss.Color("140"))
 
 func (m model) View() tea.View {
-	t := tea.NewView(baseStyle.Render(m.table.View()))
+	t := tea.NewView(baseStyle.Render(m.table.View()) + "\n " + time.Now().Format("Monday 01-02-2006") + "\n")
 	t.AltScreen = true
 	return t
 }
@@ -140,7 +140,27 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func main() {
+	panel, err := findPanel()
+	if err != nil {
+		fmt.Println("Error finding panel:", err)
+		os.Exit(1)
+	}
+	if panel != nil {
+		if err := runKiosk(panel); err != nil {
+			fmt.Println("Error running kiosk:", err)
+			os.Exit(1)
+		}
+		return
+	}
+	runTUI()
+}
+
+func runTUI() {
 	prayerTimes := CalculatePrayerTimes()
+	if prayerTimes == nil {
+		fmt.Println("Error calculating prayer times")
+		os.Exit(1)
+	}
 
 	t := GetTableData(prayerTimes)
 	s := table.DefaultStyles()
