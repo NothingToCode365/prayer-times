@@ -89,9 +89,44 @@ func runKiosk(panel *panelFB) error {
 	}
 	day := time.Now().YearDay()
 
-	drawFrame := func() error {
-		img := renderKiosk(panel.width, panel.height, times, fonts)
+	current := screenPrayer
+	swipes := make(chan swipeDir, 1)
+	// piscreen overlay rotate=180: invert both axes so visual left/right match.
+	go watchTouch(ctx, touchCal{
+		minX: 0, maxX: 4095, minY: 0, maxY: 4095,
+		width: panel.width, height: panel.height,
+		invertX: true, invertY: true,
+	}, swipes)
+
+	var htop *htopView
+	var htopErr error
+	defer func() {
+		if htop != nil {
+			htop.close()
+		}
+	}()
+
+	blit := func(img *image.RGBA) error {
 		return fb.blit(rgbaToRGB565(img, panel.stride))
+	}
+	drawFrame := func() error {
+		switch current {
+		case screenHtop:
+			if htop == nil && htopErr == nil {
+				v, err := startHtop(panel.width, panel.height)
+				if err != nil {
+					htopErr = err
+				} else {
+					htop = v
+				}
+			}
+			if htop != nil {
+				return blit(htop.render())
+			}
+			return blit(renderMessage(panel.width, panel.height, htopErr.Error(), fonts))
+		default:
+			return blit(renderKiosk(panel.width, panel.height, times, fonts))
+		}
 	}
 	if err := drawFrame(); err != nil {
 		return err
@@ -99,11 +134,22 @@ func runKiosk(panel *panelFB) error {
 
 	ticker := time.NewTicker(30 * time.Second)
 	defer ticker.Stop()
+	htopTick := time.NewTicker(200 * time.Millisecond)
+	defer htopTick.Stop()
 
 	for {
 		select {
 		case <-ctx.Done():
 			return nil
+		case d := <-swipes:
+			next := current.applySwipe(d)
+			if next == current {
+				continue
+			}
+			current = next
+			if err := drawFrame(); err != nil {
+				return err
+			}
 		case <-ticker.C:
 			now := time.Now()
 			if now.YearDay() != day {
@@ -113,11 +159,26 @@ func runKiosk(panel *panelFB) error {
 				}
 				day = now.YearDay()
 			}
-			if err := drawFrame(); err != nil {
-				return err
+			if current == screenPrayer {
+				if err := drawFrame(); err != nil {
+					return err
+				}
+			}
+		case <-htopTick.C:
+			if current == screenHtop && htop != nil {
+				if err := drawFrame(); err != nil {
+					return err
+				}
 			}
 		}
 	}
+}
+
+func renderMessage(width, height int, msg string, fonts *kioskFonts) *image.RGBA {
+	img := image.NewRGBA(image.Rect(0, 0, width, height))
+	draw.Draw(img, img.Bounds(), image.NewUniform(kioskBg), image.Point{}, draw.Src)
+	drawCentered(img, fonts.date, msg, kioskFg, height/2)
+	return img
 }
 
 func prayerRows(times *calc.PrayerTimes) [][2]string {
