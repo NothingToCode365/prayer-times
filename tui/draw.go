@@ -18,17 +18,21 @@ func decodeBackground() (image.Image, error) {
 	return img, err
 }
 
-func coverImage(dst *image.RGBA, src image.Image) {
-	db := dst.Bounds()
+func prepareBackground(width, height int, src image.Image) *image.RGBA {
+	if src == nil {
+		return nil
+	}
 	sb := src.Bounds()
-	scale := math.Max(float64(db.Dx())/float64(sb.Dx()), float64(db.Dy())/float64(sb.Dy()))
+	scale := math.Max(float64(width)/float64(sb.Dx()), float64(height)/float64(sb.Dy()))
 	w := int(float64(sb.Dx()) * scale)
 	h := int(float64(sb.Dy()) * scale)
 	tmp := image.NewRGBA(image.Rect(0, 0, w, h))
 	xdraw.CatmullRom.Scale(tmp, tmp.Bounds(), src, sb, draw.Src, nil)
-	x0 := (w - db.Dx()) / 2
-	y0 := (h - db.Dy()) / 2
-	draw.Draw(dst, db, tmp, image.Pt(x0, y0), draw.Src)
+	out := image.NewRGBA(image.Rect(0, 0, width, height))
+	x0 := (w - width) / 2
+	y0 := (h - height) / 2
+	draw.Draw(out, out.Bounds(), tmp, image.Pt(x0, y0), draw.Src)
+	return out
 }
 
 func overlayColor(dst *image.RGBA, c color.RGBA) {

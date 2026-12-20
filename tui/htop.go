@@ -20,6 +20,7 @@ type htopView struct {
 	ptmx         *os.File
 	vt           vt10x.Terminal
 	face         font.Face
+	img          *image.RGBA
 	width        int
 	height       int
 	cols, rows   int
@@ -58,6 +59,7 @@ func startHtop(width, height int) (*htopView, error) {
 		ptmx:   ptmx,
 		vt:     vt,
 		face:   face,
+		img:    image.NewRGBA(image.Rect(0, 0, width, height)),
 		width:  width,
 		height: height,
 		cols:   cols,
@@ -70,13 +72,14 @@ func startHtop(width, height int) (*htopView, error) {
 func (v *htopView) render() *image.RGBA {
 	v.vt.Lock()
 	defer v.vt.Unlock()
-	return renderCells(v.width, v.height, v.cellW, v.cellH, v.face, func(x, y int) (rune, color.Color, color.Color) {
+	renderCellsInto(v.img, v.cellW, v.cellH, v.face, func(x, y int) (rune, color.Color, color.Color) {
 		if x >= v.cols || y >= v.rows {
 			return ' ', color.White, color.Black
 		}
 		g := v.vt.Cell(x, y)
 		return g.Char, vtColor(g.FG), vtColor(g.BG)
 	})
+	return v.img
 }
 
 func (v *htopView) close() {

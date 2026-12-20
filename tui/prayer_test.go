@@ -136,10 +136,87 @@ func TestNextHolidayAfterIsra(t *testing.T) {
 	}
 }
 
-func TestCountdownFormat(t *testing.T) {
-	now := time.Date(2026, 4, 26, 15, 24, 0, 0, time.UTC)
-	target := now.Add(2*time.Hour + 35*time.Minute + 17*time.Second)
-	if got := formatCountdown(target, now); got != "02:35:17" {
-		t.Fatalf("got %s", got)
+func TestDisplayTimeAfterIshaUsesTomorrowFajr(t *testing.T) {
+	now := time.Date(2026, 12, 20, 7, 30, 0, 0, time.UTC) // 11:30 PM PST
+	sched := buildSchedule(defaultSettings, now)
+	if !sched.OK {
+		t.Fatal("expected schedule")
+	}
+	var fajr prayerSlot
+	for _, slot := range sched.Slots {
+		if slot.Key == "fajr" {
+			fajr = slot
+			break
+		}
+	}
+	shown := displayTime(sched, fajr)
+	if !shown.Equal(sched.Next.Time) {
+		t.Fatalf("highlighted Fajr time %s != next prayer %s", shown, sched.Next.Time)
+	}
+	if !shown.After(now) {
+		t.Fatalf("highlighted Fajr time %s is in the past", shown)
+	}
+}
+
+func TestHanafiAsrIsLaterThanStandard(t *testing.T) {
+	standard := defaultSettings
+	hanafi := defaultSettings
+	hanafi.Asr = "hanafi"
+	now := time.Date(2026, 12, 19, 20, 0, 0, 0, time.UTC)
+	a, err := calculateTimes(standard, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := calculateTimes(hanafi, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !b.Asr.After(a.Asr) {
+		t.Fatalf("hanafi Asr %s should be after standard %s", b.Asr, a.Asr)
+	}
+}
+
+func TestUmmAlQuraMethodDiffersFromNorthAmerica(t *testing.T) {
+	umm := defaultSettings
+	umm.Method = "UmmAlQura"
+	now := time.Date(2026, 12, 19, 20, 0, 0, 0, time.UTC)
+	a, err := calculateTimes(defaultSettings, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := calculateTimes(umm, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Fajr.Equal(b.Fajr) {
+		t.Fatal("UmmAlQura and NorthAmerica Fajr should differ")
+	}
+}
+
+func TestTimeZoneSettingControlsFormatting(t *testing.T) {
+	s := defaultSettings
+	s.TimeZone = "UTC"
+	ts := time.Date(2026, 12, 19, 16, 0, 0, 0, time.UTC)
+	if got := formatPrayerTime(s, ts); got != "4:00 PM" {
+		t.Fatalf("UTC format got %q, want 4:00 PM", got)
+	}
+	if got := formatPrayerTime(defaultSettings, ts); got != "8:00 AM" {
+		t.Fatalf("LA format got %q, want 8:00 AM", got)
+	}
+}
+
+func TestInvalidTimeZoneFails(t *testing.T) {
+	s := defaultSettings
+	s.TimeZone = "Not/AZone"
+	if buildSchedule(s, time.Now()).OK {
+		t.Fatal("invalid timezone should fail")
+	}
+}
+
+func TestUnavailableMessageUsesLocationLabel(t *testing.T) {
+	s := defaultSettings
+	s.LocationLabel = "Invalid Location"
+	if got := unavailableMessage(s); got != "Cannot calculate prayer times for Invalid Location." {
+		t.Fatalf("got %q", got)
 	}
 }

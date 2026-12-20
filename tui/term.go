@@ -26,9 +26,15 @@ func termGeometry(face font.Face, width, height int) (cols, rows, cellW, cellH i
 
 func renderCells(width, height, cellW, cellH int, face font.Face, cell func(x, y int) (rune, color.Color, color.Color)) *image.RGBA {
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
+	renderCellsInto(img, cellW, cellH, face, cell)
+	return img
+}
+
+func renderCellsInto(img *image.RGBA, cellW, cellH int, face font.Face, cell func(x, y int) (rune, color.Color, color.Color)) {
+	width, height := img.Bounds().Dx(), img.Bounds().Dy()
 	draw.Draw(img, img.Bounds(), image.NewUniform(color.Black), image.Point{}, draw.Src)
 	if cellW < 1 || cellH < 1 {
-		return img
+		return
 	}
 	cols := width / cellW
 	rows := height / cellH
@@ -44,5 +50,4 @@ func renderCells(width, height, cellW, cellH int, face font.Face, cell func(x, y
 			drawString(img, face, string(ch), fg, x*cellW, y*cellH+ascent)
 		}
 	}
-	return img
 }

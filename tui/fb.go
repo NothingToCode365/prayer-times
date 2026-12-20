@@ -162,10 +162,9 @@ func (m *mappedFB) close() {
 	}
 }
 
-func rgbaToRGB565(img *image.RGBA, stride int) []byte {
+func rgbaToRGB565Into(out []byte, img *image.RGBA, stride int) {
 	b := img.Bounds()
 	w, h := b.Dx(), b.Dy()
-	out := make([]byte, stride*h)
 	for y := 0; y < h; y++ {
 		for x := 0; x < w; x++ {
 			i := img.PixOffset(b.Min.X+x, b.Min.Y+y)
@@ -178,5 +177,4 @@ func rgbaToRGB565(img *image.RGBA, stride int) []byte {
 			out[off+1] = byte(pix >> 8)
 		}
 	}
-	return out
 }

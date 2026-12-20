@@ -3,6 +3,7 @@ package main
 import (
 	"image"
 	"image/color"
+	"image/draw"
 	"time"
 
 	"golang.org/x/image/font"
@@ -91,14 +92,8 @@ func loadUIFonts(width, height int) (*uiFonts, error) {
 	}, nil
 }
 
-type hitBox struct {
-	ID string
-	R  image.Rectangle
-}
-
 type frame struct {
-	Img  *image.RGBA
-	Hits []hitBox
+	Img *image.RGBA
 }
 
 func layoutScale(width, height int) float64 {
@@ -110,13 +105,17 @@ func layoutScale(width, height int) float64 {
 	return sy
 }
 
-func renderHome(width, height int, s Settings, now time.Time, sched schedule, bg image.Image, fonts *uiFonts) frame {
+func unavailableMessage(s Settings) string {
+	return "Cannot calculate prayer times for " + s.LocationLabel + "."
+}
+
+func renderHome(width, height int, s Settings, now time.Time, sched schedule, bg *image.RGBA, fonts *uiFonts) frame {
 	if compactUI(width, height) {
 		return renderHomeCompact(width, height, s, now, sched, bg, fonts)
 	}
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 	if bg != nil {
-		coverImage(img, bg)
+		draw.Draw(img, img.Bounds(), bg, image.Point{}, draw.Src)
 	} else {
 		fillRect(img, img.Bounds(), colNavy)
 	}
@@ -124,7 +123,6 @@ func renderHome(width, height int, s Settings, now time.Time, sched schedule, bg
 
 	scale := layoutScale(width, height)
 	pad := int(18 * scale)
-	hits := []hitBox{}
 
 	drawPin(img, pad+int(6*scale), int(28*scale), int(8*scale), colWhite)
 	drawText(img, fonts.body, s.LocationLabel, colWhite, pad+int(18*scale), int(36*scale))
@@ -140,8 +138,8 @@ func renderHome(width, height int, s Settings, now time.Time, sched schedule, bg
 		fillRoundedRect(img, card, int(22*scale), colErrorBg)
 		strokeRoundedRect(img, card, int(22*scale), 3, colDanger)
 		drawText(img, fonts.title, "Prayer Times Unavailable", colWhite, card.Min.X+int(28*scale), card.Min.Y+int(52*scale))
-		drawText(img, fonts.small, "Cannot calculate prayer times for Sacramento, CA.", colMuted, card.Min.X+int(28*scale), card.Min.Y+int(96*scale))
-		return frame{Img: img, Hits: hits}
+		drawText(img, fonts.small, unavailableMessage(s), colMuted, card.Min.X+int(28*scale), card.Min.Y+int(96*scale))
+		return frame{Img: img}
 	}
 
 	top := int(100 * scale)
@@ -161,22 +159,21 @@ func renderHome(width, height int, s Settings, now time.Time, sched schedule, bg
 		}
 		fillRoundedRect(img, r, int(12*scale), bgc)
 		drawText(img, fonts.row, slot.Label, fg, r.Min.X+int(16*scale), baselineFor(fonts.row, r.Min.Y, r.Dy()))
-		drawTextRight(img, fonts.row, formatPrayerTime(s, slot.Time), fg, r.Max.X-int(16*scale), baselineFor(fonts.row, r.Min.Y, r.Dy()))
+		drawTextRight(img, fonts.row, formatPrayerTime(s, displayTime(sched, slot)), fg, r.Max.X-int(16*scale), baselineFor(fonts.row, r.Min.Y, r.Dy()))
 	}
-	return frame{Img: img, Hits: hits}
+	return frame{Img: img}
 }
 
-func renderHomeCompact(width, height int, s Settings, now time.Time, sched schedule, bg image.Image, fonts *uiFonts) frame {
+func renderHomeCompact(width, height int, s Settings, now time.Time, sched schedule, bg *image.RGBA, fonts *uiFonts) frame {
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
 	if bg != nil {
-		coverImage(img, bg)
+		draw.Draw(img, img.Bounds(), bg, image.Point{}, draw.Src)
 	} else {
 		fillRect(img, img.Bounds(), colNavy)
 	}
 	overlayColor(img, colOverlay)
 
 	pad := 8
-	hits := []hitBox{}
 
 	drawPin(img, pad+6, 14, 7, colWhite)
 	drawText(img, fonts.body, s.LocationLabel, colWhite, pad+16, 20)
@@ -191,8 +188,8 @@ func renderHomeCompact(width, height int, s Settings, now time.Time, sched sched
 		fillRoundedRect(img, card, 14, colErrorBg)
 		strokeRoundedRect(img, card, 14, 2, colDanger)
 		drawText(img, fonts.title, "Prayer Times Unavailable", colWhite, card.Min.X+16, card.Min.Y+36)
-		drawText(img, fonts.small, "Cannot calculate times for Sacramento, CA.", colMuted, card.Min.X+16, card.Min.Y+68)
-		return frame{Img: img, Hits: hits}
+		drawText(img, fonts.small, unavailableMessage(s), colMuted, card.Min.X+16, card.Min.Y+68)
+		return frame{Img: img}
 	}
 
 	top := 78
@@ -210,7 +207,7 @@ func renderHomeCompact(width, height int, s Settings, now time.Time, sched sched
 		}
 		fillRoundedRect(img, r, 8, bgc)
 		drawText(img, fonts.row, slot.Label, fg, r.Min.X+12, baselineFor(fonts.row, r.Min.Y, r.Dy()))
-		drawTextRight(img, fonts.row, formatPrayerTime(s, slot.Time), fg, r.Max.X-12, baselineFor(fonts.row, r.Min.Y, r.Dy()))
+		drawTextRight(img, fonts.row, formatPrayerTime(s, displayTime(sched, slot)), fg, r.Max.X-12, baselineFor(fonts.row, r.Min.Y, r.Dy()))
 	}
-	return frame{Img: img, Hits: hits}
+	return frame{Img: img}
 }

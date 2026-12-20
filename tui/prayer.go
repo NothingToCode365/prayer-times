@@ -64,18 +64,33 @@ func highLatitudeFromID(id string) calc.HighLatitudeRule {
 	}
 }
 
+func madhabFromID(id string) calc.AsrJuristicMethod {
+	if id == "hanafi" {
+		return calc.HANAFI
+	}
+	return calc.SHAFI_HANBALI_MALIKI
+}
+
+func locationForSettings(s Settings) (*time.Location, error) {
+	name := s.TimeZone
+	if name == "" {
+		name = defaultSettings.TimeZone
+	}
+	return time.LoadLocation(name)
+}
+
 func calculateTimes(s Settings, when time.Time) (*calc.PrayerTimes, error) {
 	coords, err := util.NewCoordinates(s.Latitude, s.Longitude)
 	if err != nil {
 		return nil, err
 	}
-	loc, err := time.LoadLocation("America/Los_Angeles")
+	loc, err := locationForSettings(s)
 	if err != nil {
 		return nil, err
 	}
 	local := when.In(loc)
-	params := calc.GetMethodParameters(calc.NORTH_AMERICA)
-	params.Madhab = calc.SHAFI_HANBALI_MALIKI
+	params := calc.GetMethodParameters(methodFromID(s.Method))
+	params.Madhab = madhabFromID(s.Asr)
 	params.HighLatitudeRule = highLatitudeFromID(s.HighLatitude)
 	params.Adjustments = calc.PrayerAdjustments{
 		FajrAdj:    s.Adjustments.Fajr,
@@ -88,7 +103,7 @@ func calculateTimes(s Settings, when time.Time) (*calc.PrayerTimes, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := times.SetTimeZone("America/Los_Angeles"); err != nil {
+	if err := times.SetTimeZone(loc.String()); err != nil {
 		return nil, err
 	}
 	if times.Fajr.IsZero() || times.Dhuhr.IsZero() || times.Asr.IsZero() || times.Maghrib.IsZero() || times.Isha.IsZero() {
@@ -132,11 +147,18 @@ func buildSchedule(s Settings, now time.Time) schedule {
 }
 
 func locationNow(s Settings, now time.Time) time.Time {
-	loc, err := time.LoadLocation("America/Los_Angeles")
+	loc, err := locationForSettings(s)
 	if err != nil {
 		return now
 	}
 	return now.In(loc)
+}
+
+func displayTime(sched schedule, slot prayerSlot) time.Time {
+	if slot.Key == sched.Next.Key {
+		return sched.Next.Time
+	}
+	return slot.Time
 }
 
 func formatClock(s Settings, now time.Time) string {
@@ -227,16 +249,4 @@ func formatNextHoliday(s Settings, now time.Time) string {
 		return name + " today"
 	}
 	return name + " · " + day.Format("Jan 2")
-}
-
-func formatCountdown(target, now time.Time) string {
-	diff := target.Sub(now)
-	if diff < 0 {
-		diff = 0
-	}
-	total := int(diff.Seconds())
-	h := total / 3600
-	m := (total % 3600) / 60
-	sec := total % 60
-	return fmt.Sprintf("%02d:%02d:%02d", h, m, sec)
 }

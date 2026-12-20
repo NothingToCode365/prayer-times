@@ -17,11 +17,12 @@ func writePreview(dir string) error {
 		return err
 	}
 	defer fonts.close()
-	bg, _ := decodeBackground()
+	rawBg, _ := decodeBackground()
 	now := time.Now()
 	s := defaultSettings
 
-	home := renderHome(1024, 768, s, now, buildSchedule(s, now), bg, fonts)
+	bg1024 := prepareBackground(1024, 768, rawBg)
+	home := renderHome(1024, 768, s, now, buildSchedule(s, now), bg1024, fonts)
 	if err := writePNG(filepath.Join(dir, "home.png"), home.Img); err != nil {
 		return err
 	}
@@ -30,14 +31,15 @@ func writePreview(dir string) error {
 		return err
 	}
 	defer piFonts.close()
-	piHome := renderHome(480, 320, s, now, buildSchedule(s, now), bg, piFonts)
+	bgPi := prepareBackground(480, 320, rawBg)
+	piHome := renderHome(480, 320, s, now, buildSchedule(s, now), bgPi, piFonts)
 	if err := writePNG(filepath.Join(dir, "home-pi.png"), piHome.Img); err != nil {
 		return err
 	}
 	bad := s
 	bad.Latitude = 999
 	bad.LocationLabel = "Invalid Location"
-	errFrame := renderHome(1024, 768, bad, now, buildSchedule(bad, now), bg, fonts)
+	errFrame := renderHome(1024, 768, bad, now, buildSchedule(bad, now), bg1024, fonts)
 	return writePNG(filepath.Join(dir, "unavailable.png"), errFrame.Img)
 }
 

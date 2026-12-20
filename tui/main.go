@@ -81,13 +81,13 @@ func renderHomeTUI(m model) string {
 			Padding(1, 2).
 			Width(min(64, m.width-4)).
 			Render(white.Bold(true).Render("Prayer Times Unavailable") + "\n\n" +
-				muted.Render("Cannot calculate prayer times for Sacramento, CA."))
+				muted.Render(unavailableMessage(m.saved)))
 		return lipgloss.JoinVertical(lipgloss.Left, header, dates, "", errBox, "", muted.Render("[q] Quit"))
 	}
 
 	var rows []string
 	for _, slot := range sched.Slots {
-		line := fmt.Sprintf(" %-10s %10s ", slot.Label, formatPrayerTime(m.saved, slot.Time))
+		line := fmt.Sprintf(" %-10s %10s ", slot.Label, formatPrayerTime(m.saved, displayTime(sched, slot)))
 		if slot.Key == sched.Next.Key {
 			rows = append(rows, active.Render(line))
 		} else {

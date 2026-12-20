@@ -24,10 +24,11 @@ func runKiosk(panel *panelFB) error {
 	}
 	defer fonts.close()
 
-	bg, err := decodeBackground()
+	rawBg, err := decodeBackground()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "background: %v\n", err)
 	}
+	bg := prepareBackground(panel.width, panel.height, rawBg)
 
 	fmt.Fprintf(os.Stderr, "kiosk on %s (%s): %dx%d %dbpp stride=%d\n",
 		panel.device, panel.name, panel.width, panel.height, panel.bpp, panel.stride)
@@ -52,8 +53,10 @@ func runKiosk(panel *panelFB) error {
 		}
 	}()
 
+	frameBuf := make([]byte, panel.stride*panel.height)
 	blit := func(img *image.RGBA) error {
-		return fb.blit(rgbaToRGB565(img, panel.stride))
+		rgbaToRGB565Into(frameBuf, img, panel.stride)
+		return fb.blit(frameBuf)
 	}
 	drawFrame := func() error {
 		now := time.Now()
