@@ -44,21 +44,19 @@ func TestSwipeUpWithoutDownIgnored(t *testing.T) {
 }
 
 func TestScreenSwipePaging(t *testing.T) {
-	s := screenPrayer
-	if s.applySwipe(swipeRight) != screenPrayer {
-		t.Fatal("right on left screen should stay")
+	if screenPrayer.applySwipe(swipeLeft) != screenPrayer {
+		t.Fatal("left swipe on prayer should stay")
 	}
-	s = s.applySwipe(swipeLeft)
-	if s != screenHtop {
-		t.Fatalf("left swipe should show htop, got %v", s)
+	if screenPrayer.applySwipe(swipeRight) != screenPrayer {
+		t.Fatal("right swipe on prayer should stay")
 	}
-	if s.applySwipe(swipeLeft) != screenHtop {
-		t.Fatal("left on right screen should stay")
+	if screenHtop.applySwipe(swipeRight) != screenPrayer {
+		t.Fatal("right swipe should leave htop")
 	}
-	if s.applySwipe(swipeRight) != screenPrayer {
-		t.Fatal("right swipe should return to prayer")
+	if screenHtop.applySwipe(swipeLeft) != screenHtop {
+		t.Fatal("left swipe on htop should stay")
 	}
-	if s.applySwipe(swipeNone) != s {
+	if screenPrayer.applySwipe(swipeNone) != screenPrayer {
 		t.Fatal("none should not change screen")
 	}
 }

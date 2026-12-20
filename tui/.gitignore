@@ -1,2 +1,4 @@
-# Binary produced by `go build` (named after the module directory)
+# Binaries produced by `go build`
 /tui
+/main
+/bin/

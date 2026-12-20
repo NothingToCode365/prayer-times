@@ -27,15 +27,8 @@ const (
 )
 
 func (s screen) applySwipe(d swipeDir) screen {
-	switch d {
-	case swipeLeft:
-		if s == screenPrayer {
-			return screenHtop
-		}
-	case swipeRight:
-		if s == screenHtop {
-			return screenPrayer
-		}
+	if d == swipeRight && s == screenHtop {
+		return screenPrayer
 	}
 	return s
 }

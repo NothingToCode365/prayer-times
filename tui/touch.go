@@ -59,7 +59,13 @@ func findTouch() (string, error) {
 	return "", fmt.Errorf("no touchscreen found")
 }
 
-func watchTouch(ctx context.Context, cal touchCal, out chan<- swipeDir) {
+type touchEvent struct {
+	tap   bool
+	x, y  int
+	swipe swipeDir
+}
+
+func watchTouch(ctx context.Context, cal touchCal, out chan<- touchEvent) {
 	path, err := findTouch()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "touch: %v\n", err)
@@ -131,12 +137,14 @@ func watchTouch(ctx context.Context, cal touchCal, out chan<- swipeDir) {
 				continue
 			}
 			started = false
-			if d := g.up(x, y); d != swipeNone {
-				select {
-				case out <- d:
-				case <-ctx.Done():
-					return
-				}
+			ev := touchEvent{x: x, y: y, swipe: g.up(x, y)}
+			if ev.swipe == swipeNone {
+				ev.tap = true
+			}
+			select {
+			case out <- ev:
+			case <-ctx.Done():
+				return
 			}
 		}
 	}
